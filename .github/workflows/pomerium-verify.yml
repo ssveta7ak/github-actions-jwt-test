@@ -26,12 +26,10 @@ jobs:
         env:
           DEFAULT_POMERIUM_URL: https://verify.sv.sandbox.pomerium.io
           DEFAULT_POMERIUM_AUDIENCE: https://verify.sv.sandbox.pomerium.io
-          INPUT_URL: ${{ github.event.inputs.url }}
-          INPUT_AUDIENCE: ${{ github.event.inputs.audience }}
+          INPUT_URL: ${{ inputs.url }}
+          INPUT_AUDIENCE: ${{ inputs.audience }}
         with:
           script: |
-            const core = require('@actions/core');
-
             const targetUrl = process.env.INPUT_URL || process.env.DEFAULT_POMERIUM_URL;
             const audience = process.env.INPUT_AUDIENCE || process.env.DEFAULT_POMERIUM_AUDIENCE;
 
@@ -40,10 +38,10 @@ jobs:
             core.setSecret(idToken);
 
             core.info(`Opening ${targetUrl} with the GitHub OIDC JWT`);
-            const authScheme = ['B', 'earer'].join('');
             const response = await fetch(targetUrl, {
               headers: {
-                Authorization: `${authScheme} ${idToken}`,
+                Authorization: `Bearer ${idToken}`,
+                Accept: 'application/json',
               },
               redirect: 'manual',
             });
