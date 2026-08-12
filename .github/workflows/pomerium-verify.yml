@@ -38,6 +38,30 @@ jobs:
             const idToken = await core.getIDToken(audience);
             core.setSecret(idToken);
 
+            // Print the token's header and claims, never the token itself: the
+            // signature is what makes it usable, and this repository's logs are public.
+            const decodeSegment = (segment) =>
+              JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
+            const [rawHeader, rawPayload] = idToken.split('.');
+            const header = decodeSegment(rawHeader);
+            const claims = decodeSegment(rawPayload);
+
+            core.startGroup('GitHub OIDC token - header');
+            core.info(JSON.stringify(header, null, 2));
+            core.endGroup();
+
+            core.startGroup('GitHub OIDC token - claims');
+            core.info(JSON.stringify(claims, null, 2));
+            core.endGroup();
+
+            const asUTC = (s) => new Date(s * 1000).toISOString();
+            core.info(`Signed with ${header.alg} (key id ${header.kid})`);
+            core.info(`iss=${claims.iss}`);
+            core.info(`aud=${claims.aud}`);
+            core.info(`sub=${claims.sub}`);
+            core.info(`repository=${claims.repository}  ref=${claims.ref}  event=${claims.event_name}`);
+            core.info(`valid ${asUTC(claims.iat)} -> ${asUTC(claims.exp)} (${claims.exp - claims.iat}s)`);
+
             core.info(`Opening ${targetUrl} with the GitHub OIDC JWT`);
             const response = await fetch(targetUrl, {
               headers: {
