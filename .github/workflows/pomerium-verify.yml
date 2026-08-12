@@ -2,6 +2,7 @@ name: Verify Pomerium with GitHub OIDC
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       url:
@@ -22,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Authenticate to Pomerium with GitHub OIDC
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           DEFAULT_POMERIUM_URL: https://verify.sv.sandbox.pomerium.io
           DEFAULT_POMERIUM_AUDIENCE: https://verify.sv.sandbox.pomerium.io
