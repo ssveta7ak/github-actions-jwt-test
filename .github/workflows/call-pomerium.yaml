@@ -1,0 +1,26 @@
+name: Call a Pomerium-protected route
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+
+jobs:
+  call-route:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request an OIDC token and call the route
+        run: |
+          response=$(curl --fail -sS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://verify.sv.sandbox.pomerium.io")
+          token=$(printf '%s' "$response" | jq -r '.value')
+          echo "::add-mask::$token"
+
+          curl --fail -sS -o /dev/null -w 'Pomerium answered: HTTP %{http_code}\n' \
+            -H "Authorization: Bearer $token" \
+            -H 'Accept: application/json' \
+            https://verify.sv.sandbox.pomerium.io/
